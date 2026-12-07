@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Этюд Диабелли — как он звучит</title>
+<meta name="claude:search" content="Проигрыватель фортепианного этюда А. Диабелли до мажор (Allegretto, 2/4). Можно слушать запись в темпе и медленно, либо включить интерактивный режим: менять темп, слушать правую и левую руку отдельно, с повторами или без. Ноты показаны цветными дорожками по тактам, как piano roll.">
+<style>
+:root{--bg:#faf9f5;--card:#fff;--tx:#1f1e1d;--mut:#6b6a66;--line:#e3e1d9;--rh:#6b62d6;--lh:#16916b;--btn:#1f1e1d;--btx:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1a;--card:#262624;--tx:#efeeea;--mut:#a3a29c;--line:#3a3a37;--rh:#9d96ee;--lh:#4fc9a2;--btn:#efeeea;--btx:#1c1c1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+h2{font-size:17px;font-weight:600;margin:0 0 12px}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Этюд</h1>
+<p class="mut">А. Диабелли · до мажор · 2/4 · Allegretto · <a href="../" style="color:inherit">все пьесы</a> · <a href="etude.mid" style="color:inherit">MIDI</a></p>
+
+<style>
+.rec{display:grid;gap:14px}.rec label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+audio{width:100%;display:block}
+</style>
+<section>
+<h2>Запись</h2>
+<div class="rec">
+<div><label for="a1">В темпе, ♩ ≈ 104</label><audio id="a1" controls preload="none" src="tempo.mp3"></audio></div>
+<div><label for="a2">Медленно для разбора, ♩ ≈ 66</label><audio id="a2" controls preload="none" src="slow.mp3"></audio></div>
+</div>
+</section>
+
+<style>
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;font-weight:600;min-width:120px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--btn);color:var(--btx);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--rh);outline-offset:2px}
+select{font:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px}
+.tempo{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.tempo input{flex:1;min-width:0;height:44px}
+.tempo output{font-weight:600;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:330px;display:block}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#st{margin-left:auto;font-variant-numeric:tabular-nums}
+</style>
+<section>
+<h2>По рукам и в своём темпе</h2>
+<div class="row">
+<button id="pl" type="button">Играть</button>
+<select id="hd" aria-label="Руки"><option value="2">Обе руки</option><option value="1">Только правая</option><option value="0">Только левая</option></select>
+<label class="chk"><input type="checkbox" id="rp" checked>С повторами</label>
+</div>
+<div class="tempo">
+<label for="tp" class="mut">Темп</label>
+<input type="range" id="tp" min="40" max="126" step="2" value="104">
+<output id="tpo" for="tp">♩ = 104</output>
+</div>
+<canvas id="cv" role="img" aria-label="Ноты этюда по тактам: правая и левая рука"></canvas>
+<div class="leg">
+<span><span class="sw" style="background:var(--rh)"></span>Правая рука</span>
+<span><span class="sw" style="background:var(--lh)"></span>Левая рука</span>
+<span id="st">Такт 1 из 24</span>
+</div>
+<p class="mut" style="margin:12px 0 0">Здесь звук синтезированный. На iPhone он молчит, если включён беззвучный режим — запись выше играет в любом случае.</p>
+</section>
+</main>
+<script>
+(function(){
+const EV=[[0,1.0,60,42,0],[0,1.0,64,42,0],[0,1.0,79,56,1],[2,1.0,60,42,0],[2,1.0,64,42,0],[2,1.0,79,56,1],[4,3.52,60,42,0],[4,3.52,63,42,0],[4,2.04,78,68,1],[6,1.02,79,56,1],[7,1.02,81,56,1],[8,1.0,60,42,0],[8,1.0,64,42,0],[8,1.0,79,56,1],[10,1.0,60,42,0],[10,1.0,64,42,0],[10,1.0,79,56,1],[12,3.52,60,42,0],[12,3.52,67,42,0],[12,3.52,76,56,1],[15.65,0.4,79,48,1],[16,1.0,60,42,0],[16,1.0,69,42,0],[16,1.0,77,56,1],[18,1.0,60,42,0],[18,1.0,67,42,0],[18,1.0,76,56,1],[20,1.0,60,42,0],[20,1.0,65,42,0],[20,1.0,74,56,1],[22,1.0,60,42,0],[22,1.0,64,42,0],[22,1.0,72,56,1],[24,5.7,55,38,0],[24,4.08,64,38,0],[24,4.08,72,52,1],[28,1.76,62,38,0],[28,1.76,71,52,1],[32,1.0,60,42,0],[32,1.0,64,42,0],[32,1.0,79,56,1],[34,1.0,60,42,0],[34,1.0,64,42,0],[34,1.0,79,56,1],[36,3.52,60,42,0],[36,3.52,63,42,0],[36,2.04,78,68,1],[38,1.02,79,56,1],[39,1.02,81,56,1],[40,1.0,60,42,0],[40,1.0,64,42,0],[40,1.0,79,56,1],[42,1.0,60,42,0],[42,1.0,64,42,0],[42,1.0,79,56,1],[44,3.52,60,42,0],[44,3.52,67,42,0],[44,3.52,76,56,1],[48,1.0,65,84,0],[48,1.0,69,84,0],[48,1.76,74,98,1],[50,1.0,65,84,0],[50,1.0,69,84,0],[50,1.76,74,98,1],[52,1.0,55,84,0],[52,1.0,65,84,0],[52,1.02,72,98,1],[53,1.02,71,98,1],[54,1.0,55,84,0],[54,1.0,65,84,0],[54,1.02,69,98,1],[55,1.02,71,98,1],[56,4.08,55,76,0],[56,4.08,65,76,0],[56,4.08,71,90,1],[56,4.08,74,90,1],[60,1.0,60,76,0],[60,1.0,64,76,0],[60,1.76,72,90,1],[64,2.04,55,84,0],[64,2.04,59,84,0],[64,1.0,74,98,1],[66,2.04,62,84,0],[66,1.0,83,98,1],[68,2.04,55,84,0],[68,2.04,59,84,0],[68,3.52,79,110,1],[70,2.04,62,84,0],[72,2.04,54,84,0],[72,2.04,60,84,0],[72,1.0,74,98,1],[74,2.04,62,84,0],[74,1.0,84,98,1],[76,2.04,54,84,0],[76,2.04,60,84,0],[76,3.52,81,110,1],[78,2.04,62,84,0],[80,2.04,57,84,0],[80,2.04,60,84,0],[80,1.0,78,98,1],[82,2.04,62,84,0],[82,1.0,78,98,1],[84,2.04,57,84,0],[84,2.04,60,84,0],[84,1.02,79,98,1],[85,1.02,78,98,1],[86,2.04,62,84,0],[86,1.02,76,98,1],[87,0.88,78,98,1],[88,2.04,55,84,0],[88,2.04,59,84,0],[88,1.0,79,98,1],[90,2.04,62,84,0],[90,1.0,83,98,1],[92,2.04,55,84,0],[92,2.04,59,84,0],[92,1.0,86,98,1],[94,2.04,62,84,0],[96,2.04,55,42,0],[96,2.04,59,42,0],[96,1.0,74,56,1],[98,2.04,62,42,0],[98,1.0,83,56,1],[100,2.04,55,42,0],[100,2.04,59,42,0],[100,3.52,79,56,1],[102,2.04,62,42,0],[104,2.04,54,42,0],[104,2.04,60,42,0],[104,1.0,74,56,1],[106,2.04,62,42,0],[106,1.0,84,56,1],[108,2.04,54,42,0],[108,2.04,60,42,0],[108,3.52,81,56,1],[110,2.04,62,42,0],[112,2.04,57,42,0],[112,2.04,60,42,0],[112,1.0,78,56,1],[114,2.04,62,42,0],[114,1.0,78,56,1],[116,2.04,57,42,0],[116,2.04,60,42,0],[116,1.02,79,56,1],[117,1.02,78,56,1],[118,2.04,62,42,0],[118,1.02,76,56,1],[119,1.02,78,56,1],[120,3.52,55,48,0],[120,3.52,59,48,0],[120,2.64,79,62,1],[123,1.02,78,62,1],[124,1.02,79,62,1],[125,1.02,78,62,1],[126,1.02,79,62,1],[127,1.02,78,62,1],[128,1.0,60,66,0],[128,1.0,64,66,0],[128,1.0,79,80,1],[130,1.0,60,66,0],[130,1.0,64,66,0],[130,1.0,79,80,1],[132,3.52,60,66,0],[132,3.52,63,66,0],[132,2.04,78,92,1],[134,1.02,79,80,1],[135,1.02,81,80,1],[136,1.0,60,66,0],[136,1.0,64,66,0],[136,1.0,79,80,1],[138,1.0,60,66,0],[138,1.0,64,66,0],[138,1.0,79,80,1],[140,3.52,60,66,0],[140,3.52,67,66,0],[140,3.52,76,80,1],[143.65,0.4,79,72,1],[144,1.0,60,66,0],[144,1.0,69,66,0],[144,1.0,77,80,1],[146,1.0,60,66,0],[146,1.0,67,66,0],[146,1.0,76,80,1],[148,1.0,60,66,0],[148,1.0,65,66,0],[148,1.0,74,80,1],[150,1.0,60,66,0],[150,1.0,64,66,0],[150,1.0,72,80,1],[152,5.7,55,60,0],[152,4.08,64,60,0],[152,4.08,72,74,1],[156,1.76,62,60,0],[156,1.76,71,74,1],[160,1.0,60,72,0],[160,1.0,64,72,0],[160,1.0,79,86,1],[162,1.0,60,72,0],[162,1.0,64,72,0],[162,1.0,79,86,1],[164,3.52,60,72,0],[164,3.52,63,72,0],[164,2.04,78,98,1],[166,1.02,79,86,1],[167,1.02,81,86,1],[168,1.0,60,80,0],[168,1.0,64,80,0],[168,1.0,79,94,1],[170,1.0,60,80,0],[170,1.0,64,80,0],[170,1.0,79,94,1],[172,3.52,57,102,0],[172,3.52,64,102,0],[172,3.52,84,116,1],[176,1.0,53,84,0],[176,1.0,57,84,0],[176,1.0,62,84,0],[176,1.0,86,98,1],[178,1.0,53,84,0],[178,1.0,57,84,0],[178,1.0,62,84,0],[178,1.0,86,98,1],[180,1.0,55,84,0],[180,1.0,62,84,0],[180,1.0,65,84,0],[180,1.02,84,98,1],[181,1.02,83,98,1],[182,1.0,55,84,0],[182,1.0,62,84,0],[182,1.0,65,84,0],[182,1.02,81,98,1],[183,1.02,83,98,1],[184,1.0,60,84,0],[184,1.0,64,84,0],[184,1.0,84,98,1],[186,1.0,48,84,0],[186,1.0,76,98,1],[186,1.0,84,98,1],[188,1.0,48,84,0],[188,1.0,76,98,1],[188,1.0,84,98,1]];
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+let ac=null,master=null,nodes=[],playing=false,t0=0,s16=0,segs=[],raf=0,curU=-1;
+const ROWS=3,PMIN=46,PMAX=88;
+function segments(){return $('rp').checked?[[0,64],[0,64],[64,192],[64,192]]:[[0,64],[64,192]];}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';}
+function draw(){
+const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);
+const rh=h/ROWS,pad=18,bw=w/8,hands=+$('hd').value,cR=css('--rh'),cL=css('--lh');
+cx.font='11px sans-serif';
+for(let r=0;r<ROWS;r++){
+const y0=r*rh;cx.strokeStyle=css('--line');cx.lineWidth=1;
+for(let b=0;b<=8;b++){const x=Math.min(w-0.5,Math.max(0.5,b*bw));cx.beginPath();cx.moveTo(x,y0+pad);cx.lineTo(x,y0+rh-6);cx.stroke();}
+cx.fillStyle=css('--mut');
+for(let b=0;b<8;b++)cx.fillText(String(r*8+b+1),b*bw+4,y0+12);
+}
+const ny=(rh-pad-10)/(PMAX-PMIN);
+for(const e of EV){
+const r=Math.floor(e[0]/64);if(r<0||r>=ROWS)continue;
+const x=(e[0]-r*64)/64*w,ww=Math.max(2,e[1]/64*w-1),y=r*rh+pad+(PMAX-e[2])*ny;
+const on=hands===2||hands===e[4],act=playing&&on&&curU>=e[0]&&curU<e[0]+e[1];
+cx.globalAlpha=on?(act?1:0.6):0.15;cx.fillStyle=e[4]?cR:cL;
+cx.fillRect(x,y-(act?2.5:1.5),ww,act?5:3.5);
+}
+cx.globalAlpha=1;
+if(curU>=0){const r=Math.min(ROWS-1,Math.floor(curU/64)),x=(curU-r*64)/64*w;
+cx.strokeStyle=css('--tx');cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,r*rh+pad-2);cx.lineTo(x,r*rh+rh-4);cx.stroke();}
+}
+function note(t,dur,p,v){
+const f=440*Math.pow(2,(p-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter(),amp=Math.pow(v/127,1.6)*0.5;
+lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,f*6+800*v/60),t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*2),t+1.2);
+const dec=Math.max(0.6,2.6-(p-48)*0.035);
+g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(amp,t+0.006);
+g.gain.exponentialRampToValueAtTime(Math.max(0.0002,amp*Math.exp(-dur/dec*2.2)),t+dur);
+g.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.12);
+[[1,'triangle',1],[2,'sine',0.35],[3,'sine',0.12],[1.003,'sawtooth',0.08]].forEach(o=>{
+const os=ac.createOscillator(),og=ac.createGain();os.type=o[1];os.frequency.value=f*o[0];og.gain.value=o[2];
+os.connect(og);og.connect(lp);os.start(t);os.stop(t+dur+0.15);nodes.push(os);});
+lp.connect(g);g.connect(master);
+}
+function stop(){
+playing=false;cancelAnimationFrame(raf);
+nodes.forEach(n=>{try{n.stop();}catch(e){}});nodes=[];
+if(master){try{master.disconnect();}catch(e){}master=null;}
+curU=-1;$('pl').textContent='Играть';$('st').textContent='Такт 1 из 24';draw();
+}
+function play(){
+try{
+if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+if(ac.state==='suspended')ac.resume();
+}catch(e){$('st').textContent='Звук недоступен в этом браузере';return;}
+document.querySelectorAll('audio').forEach(a=>a.pause());
+master=ac.createGain();master.gain.value=0.8;
+const comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
+s16=60/(+$('tp').value)/4;segs=segments();t0=ac.currentTime+0.15;
+const hands=+$('hd').value;let off=0;
+for(const s of segs){
+for(const e of EV){if(e[0]<s[0]-0.5||e[0]>=s[1]-0.5)continue;if(hands!==2&&hands!==e[4])continue;
+note(t0+Math.max(0,off+e[0]-s[0])*s16,e[1]*s16,e[2],e[3]);}
+off+=s[1]-s[0];
+}
+playing=true;$('pl').textContent='Стоп';tick();
+}
+function tick(){
+if(!playing)return;
+let u=(ac.currentTime-t0)/s16,total=0,found=false;
+for(const s of segs){const len=s[1]-s[0];if(u<total+len){curU=Math.max(0,s[0]+u-total);found=true;break;}total+=len;}
+if(!found){if(u>total+6){stop();return;}curU=191.9;}
+$('st').textContent='Такт '+Math.min(24,Math.floor(curU/8)+1)+' из 24';
+draw();raf=requestAnimationFrame(tick);
+}
+$('pl').addEventListener('click',()=>{playing?stop():play();});
+$('tp').addEventListener('input',()=>{$('tpo').textContent='♩ = '+Math.round(+$('tp').value);if(playing)stop();});
+$('hd').addEventListener('change',()=>{if(playing)stop();else draw();});
+$('rp').addEventListener('change',()=>{if(playing)stop();});
+document.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>{if(playing)stop();document.querySelectorAll('audio').forEach(b=>{if(b!==a)b.pause();});}));
+window.addEventListener('resize',draw);
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+draw();
+})();
+</script>
+</body>
+</html>
