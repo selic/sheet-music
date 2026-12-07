@@ -6,9 +6,11 @@
 
 ## Пьесы
 
-| Пьеса | Автор | Плеер | Файлы |
+| Пьеса | Автор | Плеер | Папка |
 |---|---|---|---|
-| Этюд (до мажор, Allegretto) | А. Диабелли | [открыть](https://selic.github.io/sheet-music/diabelli-etude/) | [MIDI](diabelli-etude/etude.mid), [mp3 в темпе](diabelli-etude/tempo.mp3), [mp3 медленно](diabelli-etude/slow.mp3) |
+| Этюд (до мажор, Allegretto) | А. Диабелли | [открыть](https://selic.github.io/sheet-music/diabelli-etude/) | [diabelli-etude](diabelli-etude/) |
+| Марш ре мажор, BWV Anh. 122 | И. С. Бах («Нотная тетрадь Анны Магдалены Бах») | [открыть](https://selic.github.io/sheet-music/bach-march-in-d/) | [bach-march-in-d](bach-march-in-d/) |
+| Гимнопедия № 1 | Э. Сати | [открыть](https://selic.github.io/sheet-music/satie-gymnopedie-1/) | [satie-gymnopedie-1](satie-gymnopedie-1/) |
 
 ## Как устроено
 
@@ -16,13 +18,23 @@
 
 - `score.py` — ноты, набранные вручную по печатному изданию (высота, длительность, штрихи, динамика);
 - `index.html` — плеер, работает без сборки и без сервера;
-- `tempo.mp3`, `slow.mp3`, `etude.mid` — запись и MIDI, собранные из `score.py`.
+- `tempo.mp3`, `slow.mp3`, `score.mid` — запись и MIDI, собранные из `score.py`.
 
-Пересобрать звук:
+Общий код — в `tools/`: `notation.py` (текстовая запись нот), `player_template.html` (шаблон плеера), `build.py` (сборка).
+
+Пересобрать пьесу:
 
 ```
 pip install numpy tinysoundfont mido
-python3 tools/render.py diabelli-etude /path/to/soundfont.sf2
+python3 tools/build.py satie-gymnopedie-1 --audio /path/to/soundfont.sf2
 ```
 
-Сканы изданий сюда не выкладываются — только собственный набор нот.
+Без `--audio` пересобираются только страница и MIDI.
+
+## Что сюда попадает
+
+Только музыка в общественном достоянии, в собственном наборе. Сканы изданий и сочинения, охраняемые авторским правом, не выкладываются.
+
+## Лицензия
+
+Код и набор нот — MIT, см. [LICENSE](LICENSE).

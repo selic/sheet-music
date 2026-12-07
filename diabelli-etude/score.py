@@ -89,7 +89,21 @@ def events(repeats=True):
     out.sort(key=lambda e:(e['t'],e['p']))
     return out, len(order)*8, bars
 
-if __name__=='__main__':
-    ev,total,bars=events(True)
-    print(len(ev), total)
-    json.dump(dict(ev=ev,total=total),open('events.json','w'))
+META = dict(title='Этюд', composer='А. Диабелли', sub='до мажор · 2/4 · Allegretto',
+            bar=8, per_row=8, first=1, lead=0, tempo=104, slow=66, tmin=40, tmax=126)
+
+
+class _Piece:
+    """Adapter so tools/build.py can build this piece like the others."""
+    total = 192
+    segs = [[0, 64, True], [64, 192, True]]
+
+    def score_events(self):
+        return events(False)[0]
+
+    def events(self, repeats=True):
+        ev, total, _ = events(repeats)
+        return ev, total
+
+
+PIECE = _Piece()
